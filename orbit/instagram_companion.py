@@ -19,6 +19,7 @@ from pathlib import Path
 from typing import Any
 
 from .ollama_runtime import OllamaOrbitRuntime
+from .runtime import OrbitRuntime
 
 ROOT = Path(__file__).resolve().parent.parent
 DB_PATH = Path(os.environ.get("IG_COMPANION_DB", str(ROOT / "instagram_companion.sqlite3")))
@@ -158,7 +159,13 @@ class Companion:
     def __init__(self):
         self.store = CompanionStore()
         self.api = InstagramAPI()
-        self.runtime = OllamaOrbitRuntime()
+        provider = os.environ.get("ORBIT_LLM_PROVIDER", "firstgpt").strip().lower()
+        if provider == "ollama":
+            self.runtime = OllamaOrbitRuntime()
+        elif provider == "firstgpt":
+            self.runtime = OrbitRuntime(os.environ.get("ORBIT_CHECKPOINT", "checkpoints/firstgpt.best.pt"))
+        else:
+            raise ValueError("ORBIT_LLM_PROVIDER must be firstgpt or ollama.")
         self.owner_id = _required("IG_OWNER_IGSID")
         self.app_secret = _required("IG_APP_SECRET")
         self.verify_token = _required("IG_VERIFY_TOKEN")
