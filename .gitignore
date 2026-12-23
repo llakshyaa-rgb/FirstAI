@@ -238,3 +238,6 @@ orbit/uploads/
 
 # Per-task specialist snapshots and review artifacts
 .orbit_agent_workspaces/
+
+# Instagram AI Companion private inbox database
+instagram_companion.sqlite3*
